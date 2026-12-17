@@ -1,8 +1,8 @@
 #include <iostream>
-
+#include <chrono>
 
 using namespace std;
-
+using namespace chrono;
 
 // 1D matmul algorithm
 int* mat_mul(int* A, int* B, int A_rows, int A_cols, int B_rows, int B_cols) {
@@ -48,11 +48,15 @@ int main() {
 		}
 		cout << "\n";
 	}
-	
+	// stopwatch start
+	auto start = steady_clock::now();
 
 	//function call for mat_mul
 	int* product = mat_mul(matrix1, matrix2, matrix1_rows, matrix1_cols, matrix2_rows, matrix2_cols);
 	
+	auto end = steady_clock::now();
+	auto elapsed = duration_cast<nanoseconds>(end - start);
+
 	if (product == nullptr) {
 		return 1;
 	}
@@ -64,6 +68,7 @@ int main() {
 		}
 		cout << "\n";
 	}
+	cout << "\n" << "Took: " << elapsed.count() << "ns" << "\n"; 
 	cout << "YESSSS" << "\n";
 	delete[] product;
 	return 0;

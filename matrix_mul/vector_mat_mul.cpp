@@ -4,13 +4,14 @@
 
 using namespace std;
 using Matrix = vector<vector<int>>;
-
+using namespace chrono;
 
 
 
 // why add & is because to not copy, but directly use
 // Matrix multiplication with 2d structure rather than 1d
 Matrix mat_mul(const Matrix& A, const Matrix& B) {
+
 	int rowsA = A.size();
 	int colsB = B[0].size();
 
@@ -60,13 +61,26 @@ int main() {
 		cout << "\n";
 	}
 	cout << "\n";
+	
+	// start clock
+	auto start = steady_clock::now();
+	
 	Matrix product = mat_mul(matrix1, matrix2);
+	
+	// end clock
+	auto end = steady_clock::now();
+	auto elapsed = duration_cast<nanoseconds>(end - start);
+
+
 	for (const auto& row : product) {
 		for (int val : row) {
 			cout << val << " ";
 		}
 		cout << "\n";
 	}
+	
+	cout << "Took: " << elapsed.count() << "ns" << "\n";
+
 	return 0;
 	}
 		
