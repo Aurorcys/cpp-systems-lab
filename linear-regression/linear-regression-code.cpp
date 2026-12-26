@@ -69,7 +69,6 @@ struct Data_Matrix {
 	}
 };
 
-/*
 struct Weight_Matrix {
 	size_t hidden_size = 0;
 	size_t dim = 0;
@@ -78,18 +77,21 @@ struct Weight_Matrix {
 	void init_weight(size_t hid_dim, size_t inp_dim, string init_type) {
 		hidden_size = hid_dim;
 		dim = inp_dim;
-		if (init_type = "gaussian") {
-			
+		random_device rd;
+		mt19937 gen(rd());
+		if (init_type == "gaussian") {
+			double mean = 0.0;
+			double stddev = 1.0;
+			normal_distribution<double> dist(mean, stddev);
+			for (int i=0; i < inp_dim*hid_dim; i++) {
+				double sample = dist(gen);
+				weight.push_back(sample);
+			}
 		}
 		
 	}
-
-	void init_gaussian(size_t rows, size_t cols, double mean=0.0, double stddev = 1.0) {
-		
-	}
-
 };	
-*/
+
 
 void print_cell(CellValue tmp) {
 	if (tmp.index() == 0) {
@@ -106,19 +108,14 @@ void print_cell(CellValue tmp) {
 
 
 int main() {
+	int num_cols = 0;
 	try {
 		Data_Matrix train_df;
 		Data_Matrix test_df;
 	
-<<<<<<< Updated upstream
-		train_df.load_csv("./data/train.csv");
-		test_df.load_csv("./data/test.csv");
-		
-=======
 		train_df.load_csv("./data/train.csv", true);
 		test_df.load_csv("./data/test.csv", true);
 		num_cols = train_df.num_cols;
->>>>>>> Stashed changes
 		int print_count = 10;
 		for (int i=0; i < print_count; i++) {
 			print_cell(train_df.data[i]);
@@ -129,8 +126,6 @@ int main() {
 		cerr << "Error: " << e.what() << "\n";
 		return 1;
 	}
-<<<<<<< Updated upstream
-=======
 	cout << "Now for weights: " << "\n";
 	try {
 		int hid_dim = 20;
@@ -164,7 +159,6 @@ int main() {
 		return 1;
 	}
 
->>>>>>> Stashed changes
 	return 0;
 
 }
