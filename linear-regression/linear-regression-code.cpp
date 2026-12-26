@@ -43,13 +43,18 @@ struct Data_Matrix {
 	int stop_col_count = 0;
 	vector<CellValue> data;
 
-	void load_csv(const string& filename) {
+	void load_csv(const string& filename, bool remove_column_name) {
+		bool toggle_rm_col_name = remove_column_name;
 		ifstream file(filename);
 		if (!file.is_open()) {
 			throw runtime_error("Could not open the CSV file");
 		}
 		string line;
 		while (getline(file, line)) {
+			if (toggle_rm_col_name) {
+				toggle_rm_col_name = false;
+				continue;
+			}
 			stringstream ss(line);
 			string cell;
 			dim++;
@@ -105,9 +110,15 @@ int main() {
 		Data_Matrix train_df;
 		Data_Matrix test_df;
 	
+<<<<<<< Updated upstream
 		train_df.load_csv("./data/train.csv");
 		test_df.load_csv("./data/test.csv");
 		
+=======
+		train_df.load_csv("./data/train.csv", true);
+		test_df.load_csv("./data/test.csv", true);
+		num_cols = train_df.num_cols;
+>>>>>>> Stashed changes
 		int print_count = 10;
 		for (int i=0; i < print_count; i++) {
 			print_cell(train_df.data[i]);
@@ -118,6 +129,42 @@ int main() {
 		cerr << "Error: " << e.what() << "\n";
 		return 1;
 	}
+<<<<<<< Updated upstream
+=======
+	cout << "Now for weights: " << "\n";
+	try {
+		int hid_dim = 20;
+		string init_type = "gaussian";
+		Weight_Matrix w_mat;
+
+		w_mat.init_weight(hid_dim, num_cols, init_type);
+
+		int print_count = 10;
+		for (int i = 0; i < print_count; i++) {
+			print_cell(w_mat.weight[i]);
+		}
+	} catch (const exception& e) {
+		cerr << "Error: " << e.what() << "\n";
+		return 1;
+	}
+
+
+
+
+	// real training starts here
+	
+	try {
+		Data_Matrix train_df;
+		Data_Matrix test_df;
+
+		train_df.load_csv("./data/train.csv", false);
+		test_df.load_csv("./data/test.csv", false);
+	} catch (const exception& e) {
+		cerr << "Error: " << e.what() << "\n";
+		return 1;
+	}
+
+>>>>>>> Stashed changes
 	return 0;
 
 }
