@@ -17,7 +17,7 @@ CellValue ParseTypes(const string& RawText) {
 	}
 	try {
 		size_t pos = 0;
-		double num = stod(RawText, &pos); 
+		int num = stoi(RawText, &pos);
 		if (pos == RawText.size()) {
 			return num;
 		}
@@ -25,7 +25,7 @@ CellValue ParseTypes(const string& RawText) {
 	}
 	try {
 		size_t pos = 0;
-		int num = stoi(RawText, &pos);
+		double num = stod(RawText, &pos); 
 		if (pos == RawText.size()) {
 			return num;
 		}
@@ -67,6 +67,40 @@ struct Data_Matrix {
 			}
 		}
 	}
+	/*
+	Data_Matrix remove_cols(Data_Matrix curr_mat, vector<string>& col_names, const string& filename) {
+		ifstream file(filename);
+		if (!file.is_open()) {
+			throw runtime_error("Could not open the CSV file");
+		}
+		string line;
+		getline(file, line);
+		stringstream ss(line);
+		string cell;
+		vector<int> rm_col_indices;
+		int counting_idx = 0;
+		while (getline(ss, cell, ',')) {
+			if (find(col_names.begin(), col_names.end(), cell) != col_names.end()) {
+				cout << "Found col: " << cell << "\n";
+				rm_col_indices.push_back(counting_idx);
+				counting_idx++;
+			}
+		}
+		if (rm_col_indices.empty()) {
+			cout << "No columns found! please check the column names" << "\n";
+		}
+
+		int length = curr_mat.data.size();
+		int num_samples = length / (counting_idx+1);
+		vector<int> to_remove_indices;
+
+		for (int i=0; i<num_samples; i++) {
+			for (const auto& idx: rm_col_indices) {
+				to_remove_indices.push_back(idx+i*(counting_idx+1));
+			}
+		}
+	}
+	*/
 };
 
 struct Weight_Matrix {
@@ -149,11 +183,21 @@ int main() {
 	// real training starts here
 	
 	try {
+		int* ans_col_index;
 		Data_Matrix train_df;
 		Data_Matrix test_df;
 
 		train_df.load_csv("./data/train.csv", false);
 		test_df.load_csv("./data/test.csv", false);
+		
+		
+
+		int hid_dim = 10;
+		string init_type = "gaussian";
+		Weight_Matrix w_mat;
+		
+		w_mat.init_weight(hid_dim, num_cols, init_type);
+
 	} catch (const exception& e) {
 		cerr << "Error: " << e.what() << "\n";
 		return 1;
