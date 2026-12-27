@@ -6,6 +6,7 @@ A repo where i make and break fun stuff to learn and get better at cpp. This is 
 # Projects:
 * Google Gatekeeper
 * Matrix multiplication benchmark
+* Linear Regressin in C++
 
 
 
