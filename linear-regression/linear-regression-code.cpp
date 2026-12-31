@@ -6,6 +6,7 @@
 #include <random>
 #include <variant>
 #include <stdexcept>
+#include <unordered_map>
 using namespace std;
 using CellValue = variant<monostate, int, double, string>;
 
@@ -42,9 +43,11 @@ struct Data_Matrix {
 	size_t dim = 0;
 	int stop_col_count = 0;
 	vector<CellValue> data;
-
+	string file_path;
+	
 	void load_csv(const string& filename, bool remove_column_name) {
 		bool toggle_rm_col_name = remove_column_name;
+		file_path = filename;
 		ifstream file(filename);
 		if (!file.is_open()) {
 			throw runtime_error("Could not open the CSV file");
@@ -67,10 +70,27 @@ struct Data_Matrix {
 			}
 		}
 	}
-	/*
-	Data_Matrix remove_cols(Data_Matrix& curr_mat, vector<string>& col_names, const string& filename) {
-		// finding column indices to remove from given column names
-		ifstream file(filename);
+	Data_Matrix edit_cols(vector<string>& col_names, string select_or_remove) {
+		// edit is 1 if selecting, and 0 if removing
+		bool edit;
+		if (select_or_remove == "select") {
+			cout << "Selecting columns" << "\n";
+			edit = true;
+		} else if (select_or_remove == "remove") {
+			cout << "Removing columns" << "\n";
+			edit = false;
+		} else {
+			throw runtime_error(select_or_remove + " is not valid. Please select a valid select_or_remove variable, select or remove");
+		}
+
+		// finding column indices to remove or keep from given column names
+		// checking if there is a file_path
+		if (file_path.empty()) {
+			throw runtime_error("The file_path variable is empty, please give a file_path using load_csv");
+		}
+		
+		// reading the csv
+		ifstream file(file_path);
 		if (!file.is_open()) {
 			throw runtime_error("Could not open the CSV file");
 		}
@@ -78,43 +98,46 @@ struct Data_Matrix {
 		getline(file, line);
 		stringstream ss(line);
 		string cell;
-		vector<int> rm_col_indices;
+		vector<int> edit_col_indices;
 		int counting_idx = 0;
 		while (getline(ss, cell, ',')) {
 			if (find(col_names.begin(), col_names.end(), cell) != col_names.end()) {
 				cout << "Found col: " << cell << "\n";
-				rm_col_indices.push_back(counting_idx);
+				edit_col_indices.push_back(counting_idx);
 			}
 			counting_idx++;
 		}
-		if (rm_col_indices.empty()) {
+
+		// checking if columns chosen were found
+		if (edit_col_indices.empty()) {
 			cout << "No columns found! please check the column names" << "\n";
 		}
 		
-		// making to_remove_indices
+		// making to_edit_indces
 		// init
-		int length = curr_mat.data.size();
+		int length = data.size();
 		int num_samples = length / counting_idx;
-		unordered_set<int> to_remove_indices;
+		unordered_map<int, int> to_edit_indices;
 
-		// prog
+		// main
 		for (int i=0; i<num_samples; i++) {
-			for (const auto& idx: rm_col_indices) {
-				to_remove_indices.insert(idx+i*counting_idx);
+			for (const auto& idx: edit_col_indices) {
+				to_edit_indices.insert({idx+i*counting_idx, true});
 			}
 		}
 			
 		// make the new matrix
 		Data_Matrix new_mat;
 		for (int i=0; i<length; i++) {
-			if (to_remove_indices.count(i)) {
-				new_mat.data.push_back(curr_mat.data[i]);
+			if (to_edit_indices.count(i) && edit) {
+				new_mat.data.push_back(data[i]);
+			} else if (!to_edit_indices.count(i) && !edit) {
+				new_mat.data.push_back(data[i]);
 			}
 		}
 
 		return new_mat;
 	}
-	*/
 };
 
 struct Weight_Matrix {
@@ -204,8 +227,16 @@ int main() {
 		train_df.load_csv("./data/train.csv", false);
 		test_df.load_csv("./data/test.csv", false);
 		
-		
+		vector<string> to_rm_cols = {"y"};
 
+		// splitting train_df to X and y
+		Data_Matrix X_train = train_df.edit_cols(to_rm_cols, "remove"); 
+		
+		cout << "Now we've removed the col y" << "\n";
+		int print_count = 10;
+		for (int i=0; i < print_count; i++) {
+			print_cell(X_train.data[i]);
+		}
 		int hid_dim = 10;
 		string init_type = "gaussian";
 		Weight_Matrix w_mat;
