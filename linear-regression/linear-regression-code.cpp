@@ -68,7 +68,8 @@ struct Data_Matrix {
 		}
 	}
 	/*
-	Data_Matrix remove_cols(Data_Matrix curr_mat, vector<string>& col_names, const string& filename) {
+	Data_Matrix remove_cols(Data_Matrix& curr_mat, vector<string>& col_names, const string& filename) {
+		// finding column indices to remove from given column names
 		ifstream file(filename);
 		if (!file.is_open()) {
 			throw runtime_error("Could not open the CSV file");
@@ -83,22 +84,35 @@ struct Data_Matrix {
 			if (find(col_names.begin(), col_names.end(), cell) != col_names.end()) {
 				cout << "Found col: " << cell << "\n";
 				rm_col_indices.push_back(counting_idx);
-				counting_idx++;
 			}
+			counting_idx++;
 		}
 		if (rm_col_indices.empty()) {
 			cout << "No columns found! please check the column names" << "\n";
 		}
-
+		
+		// making to_remove_indices
+		// init
 		int length = curr_mat.data.size();
-		int num_samples = length / (counting_idx+1);
-		vector<int> to_remove_indices;
+		int num_samples = length / counting_idx;
+		unordered_set<int> to_remove_indices;
 
+		// prog
 		for (int i=0; i<num_samples; i++) {
 			for (const auto& idx: rm_col_indices) {
-				to_remove_indices.push_back(idx+i*(counting_idx+1));
+				to_remove_indices.insert(idx+i*counting_idx);
 			}
 		}
+			
+		// make the new matrix
+		Data_Matrix new_mat;
+		for (int i=0; i<length; i++) {
+			if (to_remove_indices.count(i)) {
+				new_mat.data.push_back(curr_mat.data[i]);
+			}
+		}
+
+		return new_mat;
 	}
 	*/
 };
